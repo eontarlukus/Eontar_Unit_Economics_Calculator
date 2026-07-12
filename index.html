@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Eontar - Unit Economics Calculator</title>
+<style>
+:root{
+  --navy:#0A1128; --navy-mid:#0F1A3A; --navy-lit:#162048;
+  --orange:#FF9F1C; --grey:#8D99AE; --light:#D0D4E0; --white:#F4F5F8; --pure:#FFFFFF; --green:#00C48C;
+  --mono:'Courier New',monospace; --sans:Arial,sans-serif; --cond:Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--navy);color:var(--white);font-family:var(--sans);padding:24px;min-height:100vh;}
+.wrap{max-width:1100px;margin:0 auto;}
+
+.hd{border-bottom:1.5px solid rgba(255,159,28,.32);padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;}
+.logo{font-size:32px;font-weight:800;color:var(--pure);letter-spacing:-0.5px;}
+.tagline{font-family:var(--mono);font-size:10px;color:var(--orange);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;}
+.badge{font-family:var(--mono);font-size:9px;padding:5px 10px;letter-spacing:1px;text-transform:uppercase;color:var(--orange);background:rgba(255,159,28,.08);border:1px solid rgba(255,159,28,.3);}
+
+.tabs{display:flex;gap:8px;margin-bottom:20px;}
+.tab{flex:1;padding:12px;text-align:center;background:var(--navy-mid);border:1px solid transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--grey);transition:all .15s;}
+.tab.active{background:rgba(255,159,28,.08);border-color:var(--orange);color:var(--orange);}
+.tab:hover:not(.active){background:var(--navy-lit);}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:800px){.grid{grid-template-columns:1fr;}}
+
+.panel{background:var(--navy-mid);padding:20px;}
+.panel-title{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--orange);text-transform:uppercase;border-bottom:1px solid rgba(255,159,28,.22);padding-bottom:8px;margin-bottom:16px;}
+
+.field{margin-bottom:18px;}
+.field-label{display:flex;justify-content:space-between;font-size:12px;color:var(--light);margin-bottom:8px;}
+.field-label .val{font-family:var(--mono);color:var(--orange);font-weight:700;font-size:13px;}
+input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:rgba(255,159,28,.25);outline:none;border-radius:2px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--orange);cursor:pointer;border-radius:50%;box-shadow:0 0 0 3px rgba(255,159,28,.2);}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--orange);cursor:pointer;border-radius:50%;border:none;box-shadow:0 0 0 3px rgba(255,159,28,.2);}
+.hint{font-size:10px;color:var(--grey);margin-top:4px;}
+
+.result-hero{background:rgba(255,159,28,.07);border:1px solid rgba(255,159,28,.3);padding:24px;text-align:center;margin-bottom:16px;}
+.result-hero .amt{font-size:44px;font-weight:800;color:var(--orange);line-height:1;}
+.result-hero .lbl{font-family:var(--mono);font-size:9px;color:var(--grey);letter-spacing:1px;margin-top:8px;text-transform:uppercase;}
+
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,159,28,.12);font-size:12px;}
+.stat-row:last-child{border-bottom:none;}
+.stat-row .k{color:var(--grey);}
+.stat-row .v{font-family:var(--mono);color:var(--pure);font-weight:700;}
+.stat-row .v.or{color:var(--orange);}
+
+.breakdown{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,159,28,.25);}
+.breakdown-title{font-family:var(--mono);font-size:8px;color:var(--grey);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.bstep{font-size:11px;color:var(--light);margin-bottom:6px;line-height:1.5;font-family:var(--mono);}
+.bstep .op{color:var(--orange);}
+
+.bar-wrap{margin-top:16px;}
+.bar-track{background:var(--navy);height:28px;position:relative;overflow:hidden;margin-bottom:6px;}
+.bar-fill{height:100%;background:linear-gradient(90deg,rgba(255,159,28,.7),var(--orange));display:flex;align-items:center;padding-left:10px;font-size:10px;font-family:var(--mono);color:var(--navy);font-weight:700;transition:width .3s;white-space:nowrap;}
+
+.callout{background:var(--navy-lit);padding:14px 16px;margin-top:16px;font-size:11px;color:var(--light);line-height:1.5;border-left:2px solid var(--orange);}
+.callout strong{color:var(--orange);}
+
+.footer{margin-top:24px;text-align:center;font-family:var(--mono);font-size:8px;color:var(--grey);letter-spacing:1px;border-top:1px solid rgba(255,159,28,.15);padding-top:12px;}
+
+.toggle-row{display:flex;gap:8px;margin-bottom:18px;}
+.toggle-btn{flex:1;padding:10px;text-align:center;background:var(--navy-lit);border:1px solid transparent;cursor:pointer;font-size:11px;color:var(--grey);transition:all .15s;}
+.toggle-btn.active{border-color:var(--orange);color:var(--orange);background:rgba(255,159,28,.08);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <div>
+      <div class="logo">EONTAR</div>
+      <div class="tagline">Unit Economics Calculator</div>
+    </div>
+    <div class="badge">Interactive Demo · Not Financial Advice</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="enterprise">Enterprise 3PL</div>
+    <div class="tab" data-tab="depot">Small Depot</div>
+    <div class="tab" data-tab="margins">Gross Margins</div>
+  </div>
+
+  <!-- ===== TAB 1: ENTERPRISE ===== -->
+  <div class="tabpanel" id="tab-enterprise">
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-title">Inputs</div>
+
+        <div class="field">
+          <div class="field-label"><span>Vehicle movements / day</span><span class="val" id="e_moves_v">50</span></div>
+          <input type="range" id="e_moves" min="5" max="120" value="50" step="1">
+          <div class="hint">Daily truck arrivals/departures at this yard</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Avg. idle time / event (hrs)</span><span class="val" id="e_idle_v">2.1</span></div>
+          <input type="range" id="e_idle" min="0.5" max="5" value="2.1" step="0.1">
+          <div class="hint">Time truck waits due to uncoordinated yard</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Demurrage cost ($/hr)</span><span class="val" id="e_rate_v">150</span></div>
+          <input type="range" id="e_rate" min="50" max="300" value="150" step="5">
+          <div class="hint">Industry-standard idle-truck cost</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Eontar reduction in idle time</span><span class="val" id="e_reduction_v">40%</span></div>
+          <input type="range" id="e_reduction" min="20" max="60" value="40" step="5">
+          <div class="hint">Conservative 30% · Moderate 40-50% · Aggressive 60%</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Eontar value-share</span><span class="val" id="e_share_v">15%</span></div>
+          <input type="range" id="e_share" min="5" max="25" value="15" step="1">
+          <div class="hint">% of verified savings Eontar invoices</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Number of sites</span><span class="val" id="e_sites_v">1</span></div>
+          <input type="range" id="e_sites" min="1" max="5" value="1" step="1">
+          <div class="hint">Multi-yard operators multiply revenue</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Result</div>
+        <div class="result-hero">
+          <div class="amt" id="e_arr">$0</div>
+          <div class="lbl">Eontar ARR from this operator</div>
+        </div>
+
+        <div class="stat-row"><span class="k">Monthly cost of the problem (per site)</span><span class="v" id="e_waste">$0</span></div>
+        <div class="stat-row"><span class="k">Monthly savings created</span><span class="v" id="e_savings">$0</span></div>
+        <div class="stat-row"><span class="k">Eontar monthly revenue (per site)</span><span class="v or" id="e_monthly">$0</span></div>
+        <div class="stat-row"><span class="k">Annualized, all sites</span><span class="v or" id="e_annual">$0</span></div>
+
+        <div class="breakdown">
+          <div class="breakdown-title">Math</div>
+          <div class="bstep" id="e_step1">-</div>
+          <div class="bstep" id="e_step2">-</div>
+          <div class="bstep" id="e_step3">-</div>
+          <div class="bstep" id="e_step4">-</div>
+        </div>
+
+        <div class="callout">This is the <strong>Enterprise Value-Share</strong> revenue stream. No savings, no charge - Eontar's incentive is fully aligned with the operator's.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 2: SMALL DEPOT ===== -->
+  <div class="tabpanel" id="tab-depot" style="display:none">
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-title">Inputs</div>
+
+        <div class="field">
+          <div class="field-label"><span>Trucks / day (current)</span><span class="val" id="d_trucks_v">2</span></div>
+          <input type="range" id="d_trucks" min="1" max="5" value="2" step="1">
+          <div class="hint">Small urban depot / retail distribution centre</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Revenue per truck processed ($)</span><span class="val" id="d_rev_v">1000</span></div>
+          <input type="range" id="d_rev" min="500" max="2000" value="1000" step="50">
+          <div class="hint">Varies by cargo type / margin per delivery</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Additional throughput from Eontar</span><span class="val" id="d_boost_v">50%</span></div>
+          <input type="range" id="d_boost" min="10" max="100" value="50" step="5">
+          <div class="hint">Coordination unlocks more trucks/day - up to 50%+ at this scale</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Eontar price per movement ($)</span><span class="val" id="d_price_v">10</span></div>
+          <input type="range" id="d_price" min="5" max="20" value="10" step="1">
+          <div class="hint">Pay-per-Gate micro-subscription</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Result</div>
+        <div class="result-hero">
+          <div class="amt" id="d_arr">$0</div>
+          <div class="lbl">Eontar ARR from this depot</div>
+        </div>
+
+        <div class="stat-row"><span class="k">Extra trucks/day unlocked</span><span class="v" id="d_extra">0</span></div>
+        <div class="stat-row"><span class="k">Extra daily revenue for depot</span><span class="v" id="d_dailyrev">$0</span></div>
+        <div class="stat-row"><span class="k">Extra monthly revenue for depot</span><span class="v" id="d_monthrev">$0</span></div>
+        <div class="stat-row"><span class="k">Eontar monthly revenue</span><span class="v or" id="d_monthly">$0</span></div>
+
+        <div class="breakdown">
+          <div class="breakdown-title">Math</div>
+          <div class="bstep" id="d_step1">-</div>
+          <div class="bstep" id="d_step2">-</div>
+          <div class="bstep" id="d_step3">-</div>
+        </div>
+
+        <div class="callout"><strong>The volume play:</strong> a single depot is worth $5K-$8K ARR - small. But thousands of depots like this exist globally. This is the <strong>Nano-Node Micro-SaaS</strong> stream: low barrier, high velocity, massive aggregate volume.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 3: MARGINS ===== -->
+  <div class="tabpanel" id="tab-margins" style="display:none">
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-title">Inputs</div>
+
+        <div class="field">
+          <div class="field-label"><span>Monthly revenue per operator ($)</span><span class="val" id="m_rev_v">15000</span></div>
+          <input type="range" id="m_rev" min="5000" max="40000" value="15000" step="500">
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-btn active" data-stage="early">Early Stage (10-15 ops)</div>
+          <div class="toggle-btn" data-stage="scale">At Scale (30+ ops)</div>
+        </div>
+
+        <div class="breakdown" style="margin-top:0;border-top:none;padding-top:0;">
+          <div class="breakdown-title">Cost to Serve (COGS), monthly</div>
+          <div class="stat-row"><span class="k">Cloud infrastructure (edge = minimal)</span><span class="v" id="m_cloud">$200</span></div>
+          <div class="stat-row"><span class="k">Support allocation</span><span class="v" id="m_support">$1,500</span></div>
+          <div class="stat-row"><span class="k">Payment processing (1%)</span><span class="v" id="m_pay">$150</span></div>
+          <div class="stat-row"><span class="k">Onboarding amortized</span><span class="v" id="m_onboard">$167</span></div>
+          <div class="stat-row"><span class="k">Patent maintenance (allocated)</span><span class="v" id="m_patent">$100</span></div>
+          <div class="stat-row"><span class="k">Data infrastructure</span><span class="v" id="m_data">$300</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Result</div>
+        <div class="result-hero">
+          <div class="amt" id="m_margin">84%</div>
+          <div class="lbl">Gross Margin</div>
+        </div>
+
+        <div class="stat-row"><span class="k">Revenue</span><span class="v" id="m_rev_out">$15,000</span></div>
+        <div class="stat-row"><span class="k">Total COGS</span><span class="v" id="m_cogs">$2,417</span></div>
+        <div class="stat-row"><span class="k">Gross Profit</span><span class="v or" id="m_profit">$12,583</span></div>
+
+        <div class="bar-wrap">
+          <div class="bar-track"><div class="bar-fill" id="m_bar" style="width:84%">84% MARGIN</div></div>
+        </div>
+
+        <div class="callout">BYOD deployment means <strong>$0 hardware COGS</strong> - the single biggest driver of margin vs. IoT-sensor competitors carrying $50K-$150K hardware costs per site. Comparable SaaS: Salesforce ~76%, Datadog ~80%, Cloudflare ~78%.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Eontar Technologies Ltd · Internal modeling tool · Figures are illustrative projections, not guarantees · Full methodology in Unit Economics &amp; Competitor Analysis document</div>
+</div>
+
+<script>
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtK = n => n >= 1000 ? '$' + (n/1000).toFixed(0) + 'K' : '$' + Math.round(n);
+
+// ===== TABS =====
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tabpanel').forEach(x => x.style.display = 'none');
+    t.classList.add('active');
+    document.getElementById('tab-' + t.dataset.tab).style.display = 'block';
+  });
+});
+
+// ===== ENTERPRISE CALC =====
+function calcEnterprise() {
+  const moves = +document.getElementById('e_moves').value;
+  const idle = +document.getElementById('e_idle').value;
+  const rate = +document.getElementById('e_rate').value;
+  const reduction = +document.getElementById('e_reduction').value / 100;
+  const share = +document.getElementById('e_share').value / 100;
+  const sites = +document.getElementById('e_sites').value;
+
+  document.getElementById('e_moves_v').textContent = moves;
+  document.getElementById('e_idle_v').textContent = idle.toFixed(1);
+  document.getElementById('e_rate_v').textContent = rate;
+  document.getElementById('e_reduction_v').textContent = (reduction*100).toFixed(0) + '%';
+  document.getElementById('e_share_v').textContent = (share*100).toFixed(0) + '%';
+  document.getElementById('e_sites_v').textContent = sites;
+
+  const costPerEvent = rate * idle;
+  const monthlyWaste = costPerEvent * moves * 22;
+  const monthlySavings = monthlyWaste * reduction;
+  const eontarMonthly = monthlySavings * share;
+  const eontarAnnualPerSite = eontarMonthly * 12;
+  const eontarAnnualTotal = eontarAnnualPerSite * sites;
+
+  document.getElementById('e_waste').textContent = fmt(monthlyWaste);
+  document.getElementById('e_savings').textContent = fmt(monthlySavings);
+  document.getElementById('e_monthly').textContent = fmt(eontarMonthly);
+  document.getElementById('e_annual').textContent = fmt(eontarAnnualTotal);
+  document.getElementById('e_arr').textContent = fmtK(eontarAnnualTotal);
+
+  document.getElementById('e_step1').innerHTML = `$${rate} <span class="op">x</span> ${idle.toFixed(1)}hrs <span class="op">x</span> ${moves} events <span class="op">x</span> 22 days <span class="op">=</span> ${fmt(monthlyWaste)}/mo wasted`;
+  document.getElementById('e_step2').innerHTML = `${fmt(monthlyWaste)} <span class="op">x</span> ${(reduction*100).toFixed(0)}% reduction <span class="op">=</span> ${fmt(monthlySavings)}/mo savings`;
+  document.getElementById('e_step3').innerHTML = `${fmt(monthlySavings)} <span class="op">x</span> ${(share*100).toFixed(0)}% value-share <span class="op">=</span> ${fmt(eontarMonthly)}/mo per site`;
+  document.getElementById('e_step4').innerHTML = `${fmt(eontarMonthly)} <span class="op">x</span> 12 <span class="op">x</span> ${sites} sites <span class="op">=</span> ${fmt(eontarAnnualTotal)}/yr ARR`;
+}
+['e_moves','e_idle','e_rate','e_reduction','e_share','e_sites'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calcEnterprise);
+});
+calcEnterprise();
+
+// ===== DEPOT CALC =====
+function calcDepot() {
+  const trucks = +document.getElementById('d_trucks').value;
+  const rev = +document.getElementById('d_rev').value;
+  const boost = +document.getElementById('d_boost').value / 100;
+  const price = +document.getElementById('d_price').value;
+
+  document.getElementById('d_trucks_v').textContent = trucks;
+  document.getElementById('d_rev_v').textContent = rev;
+  document.getElementById('d_boost_v').textContent = (boost*100).toFixed(0) + '%';
+  document.getElementById('d_price_v').textContent = price;
+
+  const extraTrucks = trucks * boost;
+  const dailyExtraRev = extraTrucks * rev;
+  const monthlyExtraRev = dailyExtraRev * 22;
+
+  const totalMovements = (trucks + extraTrucks) * 22;
+  const eontarMonthly = totalMovements * price;
+  const eontarAnnual = eontarMonthly * 12;
+
+  document.getElementById('d_extra').textContent = extraTrucks.toFixed(1);
+  document.getElementById('d_dailyrev').textContent = fmt(dailyExtraRev);
+  document.getElementById('d_monthrev').textContent = fmt(monthlyExtraRev);
+  document.getElementById('d_monthly').textContent = fmt(eontarMonthly);
+  document.getElementById('d_arr').textContent = fmt(eontarAnnual);
+
+  document.getElementById('d_step1').innerHTML = `${trucks} trucks/day <span class="op">x</span> ${(boost*100).toFixed(0)}% boost <span class="op">=</span> +${extraTrucks.toFixed(1)} trucks/day unlocked`;
+  document.getElementById('d_step2').innerHTML = `(${trucks} + ${extraTrucks.toFixed(1)}) trucks <span class="op">x</span> 22 days <span class="op">=</span> ${totalMovements.toFixed(0)} movements/mo`;
+  document.getElementById('d_step3').innerHTML = `${totalMovements.toFixed(0)} movements <span class="op">x</span> $${price}/gate <span class="op">=</span> ${fmt(eontarMonthly)}/mo <span class="op">=</span> ${fmt(eontarAnnual)}/yr ARR`;
+}
+['d_trucks','d_rev','d_boost','d_price'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calcDepot);
+});
+calcDepot();
+
+// ===== MARGINS CALC =====
+let stage = 'early';
+document.querySelectorAll('.toggle-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    stage = b.dataset.stage;
+    calcMargins();
+  });
+});
+
+function calcMargins() {
+  const rev = +document.getElementById('m_rev').value;
+  document.getElementById('m_rev_v').textContent = rev;
+
+  const cloud = 200;
+  const support = stage === 'early' ? 1500 : 500;
+  const pay = rev * 0.01;
+  const onboard = 167;
+  const patent = 100;
+  const data = 300;
+  const totalCogs = cloud + support + pay + onboard + patent + data;
+
+  const profit = rev - totalCogs;
+  const margin = (profit / rev) * 100;
+
+  document.getElementById('m_cloud').textContent = fmt(cloud);
+  document.getElementById('m_support').textContent = fmt(support);
+  document.getElementById('m_pay').textContent = fmt(pay);
+  document.getElementById('m_onboard').textContent = fmt(onboard);
+  document.getElementById('m_patent').textContent = fmt(patent);
+  document.getElementById('m_data').textContent = fmt(data);
+
+  document.getElementById('m_rev_out').textContent = fmt(rev);
+  document.getElementById('m_cogs').textContent = fmt(totalCogs);
+  document.getElementById('m_profit').textContent = fmt(profit);
+  document.getElementById('m_margin').textContent = margin.toFixed(0) + '%';
+  document.getElementById('m_bar').style.width = margin + '%';
+  document.getElementById('m_bar').textContent = margin.toFixed(0) + '% MARGIN';
+}
+document.getElementById('m_rev').addEventListener('input', calcMargins);
+calcMargins();
+</script>
+</body>
+</html>
