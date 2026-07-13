@@ -77,6 +77,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--oran
     <div class="badge">Interactive Demo · Not Financial Advice</div>
   </div>
 
+  <div style="background:rgba(255,159,28,.07);border:1px solid rgba(255,159,28,.3);padding:16px 20px;margin-bottom:20px;">
+    <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--orange);text-transform:uppercase;margin-bottom:8px;">Why This Matters</div>
+    <div style="font-size:13px;color:var(--light);line-height:1.55;">Middle-mile coordination failures don't show up as a single line item on a P&amp;L - they're absorbed into "cost of doing business" and never fixed. This isn't a nice-to-have efficiency gain: uncoordinated yards bleed cash every single day, invisibly, until it compounds into margin an operator can no longer recover. Run the numbers below with your own figures.</div>
+  </div>
+
   <div class="tabs">
     <div class="tab active" data-tab="enterprise">Enterprise 3PL</div>
     <div class="tab" data-tab="depot">Small Depot</div>
@@ -85,13 +90,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--oran
 
   <!-- ===== TAB 1: ENTERPRISE ===== -->
   <div class="tabpanel" id="tab-enterprise">
+    <div style="background:rgba(255,159,28,.06);border-left:2px solid var(--orange);padding:10px 14px;margin-bottom:16px;font-size:11px;color:var(--light);line-height:1.5;">
+      <strong style="color:var(--orange);">Illustrative example:</strong> a large last-mile fulfilment hub on the outskirts of London routinely processes 90-110 vehicle movements a day across a handful of dock doors. Even a modest coordination gap at that volume compounds into six figures of avoidable cost every month. Adjust the sliders below to model any facility at this scale.
+    </div>
     <div class="grid">
       <div class="panel">
         <div class="panel-title">Inputs</div>
 
         <div class="field">
-          <div class="field-label"><span>Vehicle movements / day</span><span class="val" id="e_moves_v">50</span></div>
-          <input type="range" id="e_moves" min="5" max="120" value="50" step="1">
+          <div class="field-label"><span>Vehicle movements / day</span><span class="val" id="e_moves_v">95</span></div>
+          <input type="range" id="e_moves" min="5" max="120" value="95" step="1">
           <div class="hint">Daily truck arrivals/departures at this yard</div>
         </div>
 
@@ -146,7 +154,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--oran
           <div class="bstep" id="e_step4">-</div>
         </div>
 
-        <div class="callout">This is the <strong>Enterprise Value-Share</strong> revenue stream. No savings, no charge - Eontar's incentive is fully aligned with the operator's.</div>
+        <div class="callout">This is the <strong>Enterprise Value-Share</strong> revenue stream. No savings, no charge - Eontar's incentive is fully aligned with the operator's. <strong>For the operator:</strong> this cost is already being paid, invisibly, every single day - the only choice is whether to keep absorbing it or start recovering most of it.</div>
       </div>
     </div>
   </div>
@@ -201,7 +209,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--oran
           <div class="bstep" id="d_step3">-</div>
         </div>
 
-        <div class="callout"><strong>The volume play:</strong> a single depot is worth $5K-$8K ARR - small. But thousands of depots like this exist globally. This is the <strong>Nano-Node Micro-SaaS</strong> stream: low barrier, high velocity, massive aggregate volume.</div>
+        <div class="callout"><strong>The volume play:</strong> a single depot is worth $5K-$8K ARR - small. But thousands of depots like this exist globally. This is the <strong>Nano-Node Micro-SaaS</strong> stream: low barrier, high velocity, massive aggregate volume. <strong>For the depot:</strong> at this scale, one unprocessed truck a day isn't lost efficiency - it's a missed delivery, a customer who went elsewhere, the difference between growth and standing still.</div>
       </div>
     </div>
   </div>
@@ -248,7 +256,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--oran
           <div class="bar-track"><div class="bar-fill" id="m_bar" style="width:84%">84% MARGIN</div></div>
         </div>
 
-        <div class="callout">BYOD deployment means <strong>$0 hardware COGS</strong> - the single biggest driver of margin vs. IoT-sensor competitors carrying $50K-$150K hardware costs per site. Comparable SaaS: Salesforce ~76%, Datadog ~80%, Cloudflare ~78%.</div>
+        <div class="callout">BYOD deployment means <strong>$0 hardware COGS</strong> - the single biggest driver of margin vs. IoT-sensor competitors carrying $50K-$150K hardware costs per site. Comparable SaaS: Salesforce ~76%, Datadog ~80%, Cloudflare ~78%. <strong>What this means for Eontar:</strong> margin expands with scale, not against it - every new operator adds near-zero marginal cost, so growth compounds profit rather than eroding it.</div>
       </div>
     </div>
   </div>
